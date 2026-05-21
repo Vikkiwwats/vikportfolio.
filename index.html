@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Viktoria Khimich — Visual Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+
+/* ═══════════════════════════════════════════
+   RESET & TOKENS
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+
+:root{
+  --ink:    #0e0e0e;
+  --ink2:   #4a4a4a;
+  --ink3:   #9a9a9a;
+  --paper:  #f5f3ee;
+  --paper2: #eceae4;
+  --paper3: #e2e0d8;
+  --line:   rgba(14,14,14,.1);
+  --accent: #c8522a;   /* warm terracotta — editorial, human */
+  --accent2:#d4784a;
+  --r:14px;
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  font-weight:300;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════ */
+.cur{
+  position:fixed;z-index:9999;pointer-events:none;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);
+  transform:translate(-50%,-50%);
+  transition:width .25s,height .25s,background .25s;
+}
+.cur-ring{
+  position:fixed;z-index:9998;pointer-events:none;
+  width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(14,14,14,.25);
+  transform:translate(-50%,-50%);
+}
+body.cur-hover .cur{width:48px;height:48px;background:rgba(200,82,42,.12);}
+body.cur-hover .cur-ring{opacity:0;}
+
+/* ═══════════════════════════════════════════
+   PAGE LOADER
+═══════════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:8000;
+  background:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease,visibility .6s ease;
+}
+#loader.out{opacity:0;visibility:hidden;}
+.ld-inner{overflow:hidden;}
+.ld-text{
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(2rem,5vw,4rem);
+  font-style:italic;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  transform:translateY(100%);
+  animation:ldUp .7s .2s cubic-bezier(.22,1,.36,1) forwards;
+}
+.ld-bar{
+  width:0;height:2px;background:var(--accent);
+  animation:ldBar .8s .3s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes ldUp{to{transform:translateY(0);}}
+@keyframes ldBar{to{width:100%;}}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:700;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:56px;
+  background:rgba(245,243,238,.82);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s,background .4s;
+}
+nav.solid{
+  border-color:var(--line);
+  background:rgba(245,243,238,.95);
+}
+.nl{
+  font-family:'Instrument Serif',serif;
+  font-size:1rem;font-style:italic;letter-spacing:-.01em;
+  color:var(--ink);text-decoration:none;
+}
+.nc{display:flex;gap:2px;}
+.nc a{
+  font-size:.72rem;font-weight:400;letter-spacing:.01em;
+  color:var(--ink2);text-decoration:none;
+  padding:5px 13px;border-radius:100px;
+  transition:color .2s,background .2s;
+}
+.nc a:hover{color:var(--ink);background:var(--line);}
+.nr{display:flex;align-items:center;gap:16px;}
+.avail{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.7rem;font-weight:500;letter-spacing:.02em;
+  color:var(--accent);
+}
+.avail-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:#3d9970;
+  box-shadow:0 0 0 3px rgba(61,153,112,.18);
+  animation:pulse 2.2s infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(61,153,112,.18);}50%{box-shadow:0 0 0 5px rgba(61,153,112,.08);}}
+.nav-hire{
+  font-size:.72rem;font-weight:500;letter-spacing:.01em;
+  background:var(--ink);color:var(--paper);
+  text-decoration:none;padding:8px 18px;border-radius:100px;
+  transition:background .25s,transform .25s;
+}
+.nav-hire:hover{background:var(--accent);transform:scale(.97);}
+
+/* ═══════════════════════════════════════════
+   HERO — editorial two-column
+═══════════════════════════════════════════ */
+.hero{
+  min-height:100svh;
+  display:grid;grid-template-columns:1fr 1fr;
+  padding-top:56px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* Left — text side */
+.hero-l{
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:64px 48px 64px;
+  border-right:1px solid var(--line);
+}
+.hero-kicker{
+  font-size:.68rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:28px;
+  opacity:0;animation:up .8s .9s cubic-bezier(.22,1,.36,1) forwards;
+}
+.hero-h{
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(52px,6.5vw,96px);
+  font-weight:400;line-height:.97;letter-spacing:-.025em;
+  opacity:0;animation:up .9s 1s cubic-bezier(.22,1,.36,1) forwards;
+}
+.hero-h em{font-style:italic;color:var(--accent);}
+.hero-h .word-wrap{overflow:hidden;display:block;}
+
+.hero-desc{
+  font-size:clamp(.88rem,1.3vw,1rem);font-weight:300;line-height:1.8;
+  color:var(--ink2);max-width:420px;margin-top:28px;
+  opacity:0;animation:up .9s 1.15s cubic-bezier(.22,1,.36,1) forwards;
+}
+.hero-actions{
+  display:flex;gap:10px;margin-top:40px;
+  opacity:0;animation:up .9s 1.28s cubic-bezier(.22,1,.36,1) forwards;
+}
+.btn-dark{
+  font-size:.78rem;font-weight:500;letter-spacing:.02em;
+  background:var(--ink);color:var(--paper);
+  text-decoration:none;padding:12px 24px;border-radius:100px;
+  transition:all .25s cubic-bezier(.22,1,.36,1);
+  position:relative;overflow:hidden;
+}
+.btn-dark::before{
+  content:'';position:absolute;inset:0;background:var(--accent);
+  transform:translateX(-100%);transition:transform .35s cubic-bezier(.22,1,.36,1);
+  border-radius:100px;
+}
+.btn-dark:hover::before{transform:translateX(0);}
+.btn-dark span{position:relative;z-index:1;}
+.btn-ghost{
+  font-size:.78rem;font-weight:400;letter-spacing:.02em;
+  border:1px solid var(--line);color:var(--ink2);
+  text-decoration:none;padding:12px 22px;border-radius:100px;
+  transition:all .25s;
+}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+
+/* Right — visual side */
+.hero-r{
+  background:var(--ink);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:64px 48px;
+}
+/* Big ambient number */
+.hero-r-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(180px,28vw,380px);
+  font-style:italic;letter-spacing:-.06em;
+  color:rgba(255,255,255,.035);
+  pointer-events:none;user-select:none;
+  animation:bgPulse 8s ease-in-out infinite;
+}
+@keyframes bgPulse{0%,100%{opacity:.8;}50%{opacity:1;}}
+
+/* Noise texture */
+.hero-r::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+/* Animated gradient orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.orb1{width:400px;height:400px;background:rgba(200,82,42,.22);top:-80px;left:-60px;animation:orb1 14s ease-in-out infinite;}
+.orb2{width:300px;height:300px;background:rgba(212,120,74,.15);bottom:-60px;right:-40px;animation:orb2 18s ease-in-out infinite;}
+@keyframes orb1{0%,100%{transform:translate(0,0);}50%{transform:translate(40px,30px);}}
+@keyframes orb2{0%,100%{transform:translate(0,0);}50%{transform:translate(-30px,-40px);}}
+
+/* Stats */
+.hero-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  position:relative;z-index:2;
+  opacity:0;animation:up .9s 1.4s cubic-bezier(.22,1,.36,1) forwards;
+}
+.stat{
+  padding:24px 0;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.stat:nth-child(odd){padding-right:24px;border-right:1px solid rgba(255,255,255,.1);}
+.stat:nth-child(even){padding-left:24px;}
+.stat-n{
+  font-family:'Instrument Serif',serif;
+  font-size:2.8rem;font-style:italic;letter-spacing:-.04em;
+  color:#fff;line-height:1;
+}
+.stat-n em{color:var(--accent);font-style:normal;}
+.stat-l{font-size:.62rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:6px;}
+
+/* Scroll line on right */
+.hero-scroll{
+  position:absolute;right:48px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  z-index:3;
+  opacity:0;animation:fade 1s 1.8s forwards;
+}
+.hero-scroll span{
+  font-size:.58rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);
+  writing-mode:vertical-rl;
+}
+.scroll-track{width:1px;height:60px;background:rgba(255,255,255,.1);position:relative;overflow:hidden;}
+.scroll-fill{
+  position:absolute;top:0;left:0;right:0;height:40%;
+  background:var(--accent);
+  animation:scrollFill 2s ease-in-out infinite;
+}
+@keyframes scrollFill{0%{top:0;opacity:1;}100%{top:100%;opacity:0;}}
+@keyframes fade{to{opacity:1;}}
+@keyframes up{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══════════════════════════════════════════
+   MARQUEE
+═══════════════════════════════════════════ */
+.marquee{
+  overflow:hidden;padding:13px 0;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+}
+.marquee-inner{display:flex;animation:mq 32s linear infinite;white-space:nowrap;}
+.mi{
+  font-family:'Instrument Serif',serif;
+  font-size:.95rem;font-style:italic;letter-spacing:.02em;
+  color:var(--ink3);padding:0 28px;flex-shrink:0;
+}
+.md{color:var(--accent);font-style:normal;padding:0 4px;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ═══════════════════════════════════════════
+   SELECTED WORK
+═══════════════════════════════════════════ */
+.work{max-width:1280px;margin:0 auto;padding:100px 48px 120px;}
+.work-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:64px;
+}
+.eyebrow{font-size:.65rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;display:block;}
+.work-title{
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(42px,5vw,72px);letter-spacing:-.025em;line-height:1.05;
+}
+.work-title em{font-style:italic;}
+.work-meta{font-size:.72rem;color:var(--ink3);padding-bottom:4px;}
+
+/* Project list — van Schneider style */
+.project-list{display:flex;flex-direction:column;gap:0;}
+
+.project-row{
+  display:grid;grid-template-columns:80px 1fr auto;align-items:center;
+  gap:32px;
+  padding:28px 0;
+  border-bottom:1px solid var(--line);
+  text-decoration:none;color:inherit;
+  position:relative;overflow:hidden;
+  transition:padding-left .4s cubic-bezier(.22,1,.36,1);
+  cursor:none;
+}
+.project-row:first-child{border-top:1px solid var(--line);}
+.project-row::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;width:0;
+  background:var(--paper2);
+  transition:width .4s cubic-bezier(.22,1,.36,1);
+  z-index:0;
+}
+.project-row:hover{padding-left:16px;}
+.project-row:hover::before{width:100%;}
+
+/* Preview image on hover */
+.project-row .pr-preview{
+  position:fixed;pointer-events:none;z-index:500;
+  width:280px;height:190px;border-radius:12px;
+  overflow:hidden;
+  opacity:0;
+  transform:scale(.92) rotate(-3deg);
+  transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 20px 60px rgba(0,0,0,.18);
+}
+.project-row.peek .pr-preview{opacity:1;transform:scale(1) rotate(-1.5deg);}
+.pr-preview .ph{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Instrument Serif',serif;
+  font-size:3rem;font-style:italic;
+  color:rgba(0,0,0,.1);
+}
+
+.pr-num{
+  font-family:'Instrument Serif',serif;
+  font-size:1rem;font-style:italic;
+  color:var(--ink3);position:relative;z-index:1;
+}
+.pr-info{position:relative;z-index:1;}
+.pr-cat{font-size:.62rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;}
+.pr-name{
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(1.4rem,2.5vw,2rem);
+  letter-spacing:-.02em;line-height:1.1;
+}
+.pr-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.pr-tag{
+  font-size:.6rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--paper2);color:var(--ink3);
+  padding:4px 10px;border-radius:100px;
+  border:1px solid var(--line);
+}
+.pr-arrow{
+  font-size:1.1rem;color:var(--ink3);
+  position:relative;z-index:1;
+  transition:transform .3s,color .3s;
+}
+.project-row:hover .pr-arrow{transform:translate(4px,-4px);color:var(--accent);}
+
+/* Upload hint */
+.work-hint{
+  margin-top:48px;padding:20px 24px;
+  border-radius:var(--r);
+  background:rgba(200,82,42,.05);border:1px solid rgba(200,82,42,.12);
+  display:flex;align-items:flex-start;gap:12px;
+}
+.work-hint p{font-size:.82rem;line-height:1.65;color:var(--ink2);}
+.work-hint strong{color:var(--accent);}
+.work-hint code{background:rgba(200,82,42,.08);padding:1px 6px;border-radius:4px;font-size:.78rem;}
+
+/* ═══════════════════════════════════════════
+   ABOUT — magazine layout
+═══════════════════════════════════════════ */
+.about{
+  border-top:1px solid var(--line);
+  padding:100px 48px;
+  max-width:1280px;margin:0 auto;
+}
+.about-grid{display:grid;grid-template-columns:5fr 4fr;gap:80px;align-items:start;}
+.about-left{}
+.about-pull{
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(1.5rem,3vw,2.6rem);
+  font-style:italic;line-height:1.25;letter-spacing:-.02em;
+  color:var(--ink);margin-top:24px;
+}
+.about-pull em{color:var(--accent);}
+.about-body{
+  font-size:.95rem;line-height:1.9;color:var(--ink2);
+  margin-top:28px;
+}
+.about-body p+p{margin-top:14px;}
+.about-exp{
+  display:inline-flex;align-items:center;gap:16px;
+  margin-top:36px;padding:18px 24px;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--paper2);
+}
+.ae-n{font-family:'Instrument Serif',serif;font-size:2.4rem;font-style:italic;color:var(--accent);}
+.ae-l{font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);}
+
+/* Skills */
+.sk-block+.sk-block{margin-top:40px;}
+.sk-eyebrow{font-size:.6rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+.sk-list{list-style:none;}
+.sk-list li{
+  font-size:.88rem;font-weight:300;color:var(--ink2);
+  padding:9px 0;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+  transition:color .25s,padding-left .3s;
+}
+.sk-list li::before{content:'';width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.4;flex-shrink:0;transition:opacity .25s;}
+.sk-list li:hover{color:var(--ink);padding-left:8px;}
+.sk-list li:hover::before{opacity:1;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  font-size:.68rem;font-weight:400;
+  background:var(--paper2);border:1px solid var(--line);
+  color:var(--ink2);padding:6px 13px;border-radius:100px;
+  transition:all .2s;
+}
+.chip:hover{background:rgba(200,82,42,.08);border-color:rgba(200,82,42,.2);color:var(--accent);}
+
+/* ═══════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════ */
+.contact{
+  border-top:1px solid var(--line);
+  background:var(--ink);
+  padding:120px 48px;
+  position:relative;overflow:hidden;
+}
+.contact-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 70% at 80% 50%, rgba(200,82,42,.15) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 10% 80%, rgba(200,82,42,.08) 0%, transparent 60%);
+}
+.contact-inner{
+  max-width:1280px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;
+  position:relative;z-index:1;
+}
+.contact-h{
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(44px,5.5vw,80px);
+  font-style:italic;letter-spacing:-.03em;line-height:1.05;
+  color:#fff;
+}
+.contact-h span{color:var(--accent);}
+.contact-sub{font-size:.95rem;font-weight:300;color:rgba(255,255,255,.45);margin-top:16px;line-height:1.7;max-width:360px;}
+.contact-links{display:flex;flex-direction:column;gap:10px;}
+.cl{
+  display:flex;align-items:center;justify-content:space-between;
+  text-decoration:none;color:#fff;
+  padding:20px 26px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);
+  transition:all .35s cubic-bezier(.22,1,.36,1);
+  background:rgba(255,255,255,.03);
+}
+.cl:hover{background:rgba(200,82,42,.15);border-color:rgba(200,82,42,.4);transform:translateX(6px);}
+.cl-l{display:flex;align-items:center;gap:14px;}
+.cl-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.cl-label{font-size:.6rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.cl-val{font-size:.88rem;font-weight:300;margin-top:2px;}
+.cl-arr{color:rgba(255,255,255,.25);font-size:1rem;transition:transform .3s,color .3s;}
+.cl:hover .cl-arr{transform:translate(4px,-4px);color:var(--accent);}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(255,255,255,.07);
+  padding:20px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.fl,.fr{font-size:.65rem;font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,.25);}
+
+/* ═══════════════════════════════════════════
+   REVEAL
+═══════════════════════════════════════════ */
+.r{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);}
+.r.on{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+/* ═══════════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════════ */
+@media(max-width:860px){
+  nav{padding:0 20px;}
+  .nc{display:none;}
+  .avail{display:none;}
+  .hero{grid-template-columns:1fr;}
+  .hero-r{min-height:50vw;padding:40px 24px;}
+  .hero-scroll{display:none;}
+  .hero-l{padding:100px 24px 56px;border-right:none;border-bottom:1px solid var(--line);}
+  .work,.about{padding:72px 20px;}
+  .about-grid{grid-template-columns:1fr;gap:48px;}
+  .project-row{grid-template-columns:48px 1fr auto;gap:16px;}
+  .pr-name{font-size:1.3rem;}
+  .pr-preview{display:none;}
+  .contact{padding:72px 20px;}
+  .contact-inner{grid-template-columns:1fr;gap:48px;}
+  footer{padding:16px 20px;flex-direction:column;gap:4px;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="cring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-inner">
+    <div class="ld-text">Viktoria Khimich</div>
+    <div class="ld-bar"></div>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <a href="#" class="nl">Viktoria Khimich</a>
+  <div class="nc">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nr">
+    <div class="avail"><div class="avail-dot"></div>Available</div>
+    <a href="#contact" class="nav-hire">Hire me</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+
+  <!-- LEFT -->
+  <div class="hero-l">
+    <p class="hero-kicker">Visual Designer — Minsk / Remote</p>
+    <h1 class="hero-h">
+      <span class="word-wrap">Design that</span>
+      <span class="word-wrap">makes brands</span>
+      <span class="word-wrap"><em>unforgettable.</em></span>
+    </h1>
+    <p class="hero-desc">Виктория Химич — visual designer. Создаю визуальные системы для брендов, digital-проектов и соцсетей. AI-инструменты, 3D-графика, motion design.</p>
+    <div class="hero-actions">
+      <a href="#work" class="btn-dark"><span>View Work</span></a>
+      <a href="#contact" class="btn-ghost">Let's talk →</a>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="hero-r">
+    <div class="hero-r-bg">VK</div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-n">3<em>+</em></div>
+        <div class="stat-l">Years experience</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">40<em>+</em></div>
+        <div class="stat-l">Projects delivered</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">20<em>+</em></div>
+        <div class="stat-l">Happy clients</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">AI<em>+</em></div>
+        <div class="stat-l">3D & Motion</div>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-track"><div class="scroll-fill"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee">
+  <div class="marquee-inner">
+    <span class="mi">Brand Identity</span><span class="md">·</span>
+    <span class="mi">Visual Design</span><span class="md">·</span>
+    <span class="mi">Social Media</span><span class="md">·</span>
+    <span class="mi">UI / UX</span><span class="md">·</span>
+    <span class="mi">3D Graphics</span><span class="md">·</span>
+    <span class="mi">Motion Design</span><span class="md">·</span>
+    <span class="mi">AI Creative</span><span class="md">·</span>
+    <span class="mi">Print & Packaging</span><span class="md">·</span>
+    <span class="mi">Brand Identity</span><span class="md">·</span>
+    <span class="mi">Visual Design</span><span class="md">·</span>
+    <span class="mi">Social Media</span><span class="md">·</span>
+    <span class="mi">UI / UX</span><span class="md">·</span>
+    <span class="mi">3D Graphics</span><span class="md">·</span>
+    <span class="mi">Motion Design</span><span class="md">·</span>
+    <span class="mi">AI Creative</span><span class="md">·</span>
+    <span class="mi">Print & Packaging</span><span class="md">·</span>
+  </div>
+</div>
+
+<!-- ══ WORK ══ -->
+<section class="work" id="work">
+  <div class="work-head r">
+    <div>
+      <span class="eyebrow">Selected Work</span>
+      <h2 class="work-title">Projects that<br><em>speak.</em></h2>
+    </div>
+    <span class="work-meta">07 projects</span>
+  </div>
+
+  <div class="project-list">
+
+    <!-- PROJECT 1 ─ hover для просмотра превью -->
+    <!-- Чтобы добавить фото: замени класс ph + цвет на <img src="project1.jpg" alt="" style="width:100%;height:100%;object-fit:cover;"> -->
+    <a href="#" class="project-row r" id="pr1">
+      <div class="pr-preview" id="prev1">
+        <div class="ph" style="background:linear-gradient(135deg,#dbeafe,#c7d7fd);">PFW</div>
+      </div>
+      <span class="pr-num">01</span>
+      <div class="pr-info">
+        <div class="pr-cat">Branding · Social · Print</div>
+        <div class="pr-name">Paris Fashion Week Show</div>
+        <div class="pr-tags">
+          <span class="pr-tag">Logo</span>
+          <span class="pr-tag">Social Media</span>
+          <span class="pr-tag">Print</span>
+          <span class="pr-tag">Motion</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-row r d1" id="pr2">
+      <div class="pr-preview" id="prev2">
+        <div class="ph" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);">BFW</div>
+      </div>
+      <span class="pr-num">02</span>
+      <div class="pr-info">
+        <div class="pr-cat">Identity · Campaign</div>
+        <div class="pr-name">New Names BFW × Mark Formelle</div>
+        <div class="pr-tags">
+          <span class="pr-tag">Identity</span>
+          <span class="pr-tag">Campaign</span>
+          <span class="pr-tag">Web</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-row r d2" id="pr3">
+      <div class="pr-preview" id="prev3">
+        <div class="ph" style="background:linear-gradient(135deg,#fff7ed,#fed7aa);">3D</div>
+      </div>
+      <span class="pr-num">03</span>
+      <div class="pr-info">
+        <div class="pr-cat">3D · AI Visual</div>
+        <div class="pr-name">Проект 3 — добавь название</div>
+        <div class="pr-tags">
+          <span class="pr-tag">3D</span>
+          <span class="pr-tag">AI</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-row r d2" id="pr4">
+      <div class="pr-preview" id="prev4">
+        <div class="ph" style="background:linear-gradient(135deg,#ecfdf5,#a7f3d0);">UI</div>
+      </div>
+      <span class="pr-num">04</span>
+      <div class="pr-info">
+        <div class="pr-cat">UI/UX · Digital</div>
+        <div class="pr-name">Проект 4 — добавь название</div>
+        <div class="pr-tags">
+          <span class="pr-tag">UI/UX</span>
+          <span class="pr-tag">Web</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-row r d3" id="pr5">
+      <div class="pr-preview" id="prev5">
+        <div class="ph" style="background:linear-gradient(135deg,#fdf2f8,#fbcfe8);">PKG</div>
+      </div>
+      <span class="pr-num">05</span>
+      <div class="pr-info">
+        <div class="pr-cat">Print · Packaging</div>
+        <div class="pr-name">Проект 5 — добавь название</div>
+        <div class="pr-tags">
+          <span class="pr-tag">Print</span>
+          <span class="pr-tag">Packaging</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-row r d3" id="pr6">
+      <div class="pr-preview" id="prev6">
+        <div class="ph" style="background:linear-gradient(135deg,#f0f9ff,#bae6fd);">SMM</div>
+      </div>
+      <span class="pr-num">06</span>
+      <div class="pr-info">
+        <div class="pr-cat">Social · Content</div>
+        <div class="pr-name">Проект 6 — добавь название</div>
+        <div class="pr-tags">
+          <span class="pr-tag">Social</span>
+          <span class="pr-tag">Content</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+    <a href="#" class="project-row r d4" id="pr7">
+      <div class="pr-preview" id="prev7">
+        <div class="ph" style="background:linear-gradient(135deg,#f8fafc,#e2e8f0);">LOGO</div>
+      </div>
+      <span class="pr-num">07</span>
+      <div class="pr-info">
+        <div class="pr-cat">Logo · Brand System</div>
+        <div class="pr-name">Проект 7 — добавь название</div>
+        <div class="pr-tags">
+          <span class="pr-tag">Logo</span>
+          <span class="pr-tag">Branding</span>
+        </div>
+      </div>
+      <span class="pr-arrow">↗</span>
+    </a>
+
+  </div>
+
+  <div class="work-hint r">
+    <span>📸</span>
+    <p><strong>Как добавить фото превью:</strong> внутри каждого <code>pr-preview</code> замени <code>&lt;div class="ph"&gt;</code> на <code>&lt;img src="preview1.jpg" alt=""&gt;</code>. Изображение будет появляться при наведении на строку проекта.</p>
+  </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="r">
+      <span class="eyebrow">About</span>
+      <p class="about-pull">Я создаю визуал, который работает —<em> не просто красиво, но и результативно.</em></p>
+      <div class="about-body">
+        <p>Разрабатываю дизайн для онлайн- и офлайн-коммуникаций: формирую визуальный стиль, продумываю бренд-контент и адаптирую решения под разные каналы.</p>
+        <p>Мои работы усиливают пользовательский опыт, повышают вовлечённость, конверсии и узнаваемость бренда.</p>
+        <p>Использую AI-инструменты и 3D-графику для создания визуала, который решает реальные маркетинговые и бизнес-задачи.</p>
+      </div>
+      <div class="about-exp">
+        <div class="ae-n">3+</div>
+        <div class="ae-l">Лет опыта<br>в дизайне</div>
+      </div>
+    </div>
+
+    <div class="r d1">
+      <div class="sk-block">
+        <p class="sk-eyebrow">Hard Skills</p>
+        <ul class="sk-list">
+          <li>Разработка логотипов и айдентики</li>
+          <li>Дизайн для соцсетей и маркетинга</li>
+          <li>Дизайн сайтов и лендингов</li>
+          <li>Разработка упаковки</li>
+          <li>Полиграфия и подготовка к печати</li>
+          <li>Монтаж видео и motion-анимация</li>
+          <li>AI-инструменты в дизайне</li>
+          <li>Базовая 3D-графика</li>
+        </ul>
+      </div>
+      <div class="sk-block" style="margin-top:36px;">
+        <p class="sk-eyebrow">Soft Skills</p>
+        <div class="chips">
+          <span class="chip">Дедлайны</span>
+          <span class="chip">Коммуникация</span>
+          <span class="chip">Работа с фидбеком</span>
+          <span class="chip">Команда</span>
+          <span class="chip">Внимание к деталям</span>
+          <span class="chip">Креатив</span>
+          <span class="chip">Ответственность</span>
+          <span class="chip">Самоорганизация</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section class="contact" id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-inner">
+    <div class="r">
+      <h2 class="contact-h">Let's create something <span>extraordinary.</span></h2>
+      <p class="contact-sub">Открыта к фриланс-проектам, долгосрочному сотрудничеству и новым позициям.</p>
+    </div>
+    <div class="contact-links r d1">
+      <!-- ЗАМЕНИ ссылки и данные на свои! -->
+      <a href="https://t.me/ВАШ_ЛОГИН" class="cl">
+        <div class="cl-l">
+          <div class="cl-icon">✈</div>
+          <div><div class="cl-label">Telegram</div><div class="cl-val">@ваш_логин</div></div>
+        </div>
+        <span class="cl-arr">↗</span>
+      </a>
+      <a href="mailto:ВАШ@EMAIL.COM" class="cl">
+        <div class="cl-l">
+          <div class="cl-icon">✉</div>
+          <div><div class="cl-label">Email</div><div class="cl-val">ваш@email.com</div></div>
+        </div>
+        <span class="cl-arr">↗</span>
+      </a>
+      <a href="#" class="cl">
+        <div class="cl-l">
+          <div class="cl-icon">↓</div>
+          <div><div class="cl-label">Резюме</div><div class="cl-val">Скачать PDF</div></div>
+        </div>
+        <span class="cl-arr">↗</span>
+      </a>
+      <a href="#" class="cl">
+        <div class="cl-l">
+          <div class="cl-icon">◈</div>
+          <div><div class="cl-label">Behance</div><div class="cl-val">Портфолио онлайн</div></div>
+        </div>
+        <span class="cl-arr">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="fl">© 2026 Viktoria Khimich. All rights reserved.</span>
+  <span class="fr">Design with purpose.</span>
+</footer>
+
+<script>
+/* ── LOADER ── */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('out'), 700);
+});
+
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+const cring = document.getElementById('cring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+}, { passive: true });
+
+(function trackRing() {
+  rx += (mx - rx) * .1; ry += (my - ry) * .1;
+  cring.style.left = rx + 'px'; cring.style.top = ry + 'px';
+  requestAnimationFrame(trackRing);
+})();
+
+document.querySelectorAll('a, button, .project-row, .svc-card, .chip').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cur-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cur-hover'));
+});
+
+/* ── NAV ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('solid', window.scrollY > 50);
+}, { passive: true });
+
+/* ── SCROLL REVEAL ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.r').forEach(el => io.observe(el));
+
+/* ── PROJECT ROW PREVIEW (follows cursor) ── */
+const rows = document.querySelectorAll('.project-row');
+rows.forEach(row => {
+  const prev = row.querySelector('.pr-preview');
+  if (!prev) return;
+
+  row.addEventListener('mouseenter', () => row.classList.add('peek'));
+  row.addEventListener('mouseleave', () => row.classList.remove('peek'));
+  row.addEventListener('mousemove', e => {
+    prev.style.left = (e.clientX + 24) + 'px';
+    prev.style.top  = (e.clientY - 80) + 'px';
+  });
+});
+
+/* ── HERO WORD ANIMATION ── */
+document.querySelectorAll('.hero-h .word-wrap').forEach((w, i) => {
+  w.style.opacity = '0';
+  w.style.transform = 'translateY(20px)';
+  w.style.transition = `opacity .7s ${1 + i * .12}s cubic-bezier(.22,1,.36,1), transform .7s ${1 + i * .12}s cubic-bezier(.22,1,.36,1)`;
+  setTimeout(() => { w.style.opacity = '1'; w.style.transform = 'translateY(0)'; }, 100);
+});
+</script>
+</body>
+</html>
